@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>HRDK-UBT EXAM BY GXOKER</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Pyidaungsu:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #0056b3; --accent: #00e5ff; --success: #28a745; --glow-1: #00f2fe; --glow-2: #4facfe; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Montserrat', 'Pyidaungsu', sans-serif; }
+        body { background: #f0f2f5; margin: 0; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+
+        /* 🔑 Login Screen - မူရင်းအတိုင်း */
+        #login-screen { position: fixed; inset: 0; background: #e9ecef; z-index: 5000; display: flex; align-items: center; justify-content: center; padding: 10px; overflow-y: auto; }
+        .login-card { background: #fff; width: 100%; max-width: 650px; border-radius: 12px; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.15); overflow: hidden; }
+        .login-header { background: var(--primary); color: white; padding: 15px; font-weight: bold; text-align: center; font-size: 18px; }
+        .login-split { display: flex; flex-direction: row; flex-wrap: wrap; }
+        .login-left { flex: 1.2; padding: 25px; min-width: 280px; }
+        .login-right { flex: 0.8; padding: 25px; background: #f8f9fa; border-left: 1px solid #eee; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 280px; }
+        
+        @media (max-width: 600px) {
+            .login-split { flex-direction: column-reverse; }
+            .login-right { border-left: none; border-bottom: 1px solid #eee; padding: 15px; }
+            .profile-img { width: 100px !important; height: 120px !important; }
+        }
+
+        .profile-img { width: 140px; height: 160px; border-radius: 8px; border: 3px solid #ddd; object-fit: cover; margin-bottom: 10px; }
+        .u-input { width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 6px; font-size: 15px; margin-top: 5px; }
+        .btn-start { background: var(--success); color: white; border: none; padding: 18px; cursor: pointer; font-weight: bold; font-size: 16px; width: 100%; }
+
+        /* 🏛 Exam Screen */
+        #exam-screen { display: none; flex-direction: column; height: 100dvh; background: #fff; }
+        .ubt-header { display: flex; background: #343a40; color: #fff; border-bottom: 2px solid var(--accent); height: 45px; flex-shrink: 0; }
+        .h-box { flex: 1; border-right: 1px solid #555; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 10px; padding: 0 4px; }
+
+        .main-view { display: flex; flex: 1; overflow: hidden; padding: 10px; gap: 10px; }
+
+        /* ✨ ဝူခုန်း Glow Effect */
+        .glow-wrap {
+            position: relative; flex: 1; display: flex; flex-direction: column;
+            border-radius: 15px; padding: 3px; background: #eee; overflow: hidden;
+        }
+        .glow-wrap::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: conic-gradient(from 0deg, transparent, var(--glow-1), var(--glow-2), transparent 60%);
+            animation: rotateGlow 3s linear infinite; z-index: 0;
+        }
+        @keyframes rotateGlow { 100% { transform: rotate(360deg); } }
+        
+        .q-pane { 
+            position: relative; z-index: 1; flex: 1; padding: 20px; overflow-y: auto; border-radius: 12px;
+            background: linear-gradient(rgba(255,255,255,0.85), rgba(255,255,255,0.85)), url('https://i.imgur.com/NFPqTgl.jpeg');
+            background-size: cover; background-position: center;
+        }
+        .a-pane { position: relative; z-index: 1; flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; background: #fff; border-radius: 12px; }
+
+        @media (max-width: 768px) {
+            .main-view { flex-direction: column; }
+            .glow-wrap:first-child { flex: 0.45; }
+            .glow-wrap:last-child { flex: 0.55; }
+        }
+
+        .q-img { max-width: 100%; height: auto; display: block; margin: 10px 0; border-radius: 5px; border: 1px solid #ccc; max-height: 200px; }
+        .q-text { font-size: 18px; line-height: 1.6; color: #000; font-weight: bold; }
+        
+        .ans-item { display: flex; align-items: center; padding: 12px; background: #fff; border: 2px solid #eee; border-radius: 10px; cursor: pointer; transition: 0.2s; }
+        .ans-item.selected { background: var(--primary); border-color: var(--accent); box-shadow: 0 4px 12px rgba(0, 86, 179, 0.3); }
+        .ans-num { width: 24px; height: 24px; border: 2px solid #333; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 12px; font-weight: bold; flex-shrink: 0; }
+        .ans-item.selected .ans-num { background: var(--accent); color: #000; border-color: var(--accent); }
+        .ans-item.selected .ans-text { color: #fff; font-weight: bold; }
+
+        .ubt-footer { display: flex; height: 48px; background: #222; flex-shrink: 0; }
+        .f-btn { flex: 1; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold; border-right: 1px solid #444; font-size: 11px; }
+
+        #result-screen { position: fixed; inset: 0; background: #fff; z-index: 7000; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .score-box { text-align: center; padding: 25px; border-radius: 20px; width: 100%; max-width: 400px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); border: 1px solid #eee; }
+        
+        #q-list-popup { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; z-index: 6000; }
+        .list-card { background: #fff; width: 90%; max-width: 350px; padding: 20px; border-radius: 15px; }
+        .grid-container { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+        .grid-item { padding: 12px 0; border: 1px solid #ddd; text-align: center; font-weight: bold; border-radius: 6px; cursor: pointer; }
+        .grid-item.done { background: var(--primary); color: #fff; }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-card">
+            <div class="login-header">GXOKERရဲ့ အထာကျကျUBT EXAM</div>
+            <div class="login-split">
+                <div class="login-left">
+                    <div style="margin-bottom:10px;"><label style="font-size:11px; font-weight:bold;">NAME</label><input type="text" id="c-name" class="u-input" placeholder="Enter Name"></div>
+                    <div style="margin-bottom:10px;"><label style="font-size:11px; font-weight:bold;">PASSPORT</label><input type="text" id="c-pass" class="u-input" placeholder="M-000000"></div>
+                    <div style="margin-bottom:10px;">
+                        <label style="font-size:11px; font-weight:bold;">SECTOR</label>
+                        <select id="c-job" class="u-input">
+                            <option>Manufacturing (제조업)</option>
+                            <option>Agriculture (농축산업)</option>
+                            <option>Construction (건설업)</option>
+                            <option>Fishery (어업)</option>
+                            <option>Service (서비스업)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="login-right">
+                    <img src="https://i.imgur.com/edHMTVH.jpeg" class="profile-img">
+                    <div style="font-size: 11px; color: #777; font-weight: bold;">Created By Gxoker စနစ်သစ်မေးခွန်းအတန်း</div>
+                </div>
+            </div>
+            <button id="start-btn" class="btn-start">CONFIRM & START</button>
+        </div>
+    </div>
+
+    <div id="exam-screen">
+        <div class="ubt-header">
+            <div class="h-box" id="d-name">NAME</div>
+            <div class="h-box" id="d-job">SECTOR</div>
+            <div class="h-box">REM: <span id="rem-count">20</span></div>
+            <div class="h-box" id="timer-val" style="color:var(--accent);">20:00</div>
+        </div>
+        <div class="main-view">
+            <div class="glow-wrap">
+                <div class="q-pane" id="q-pane-scroll">
+                    <div id="q-label" style="color:var(--primary); font-size:12px; font-weight:bold; margin-bottom:10px;">QUESTION 1</div>
+                    <div id="q-content"></div>
+                </div>
+            </div>
+            <div class="glow-wrap">
+                <div class="a-pane" id="ans-list"></div>
+            </div>
+        </div>
+        <div class="ubt-footer">
+            <div class="f-btn" onclick="step(-1)">PREV</div>
+            <div class="f-btn" onclick="openGrid()" style="color:var(--accent);">LIST</div>
+            <div class="f-btn" onclick="step(1)">NEXT</div>
+            <div class="f-btn" id="sub-btn" style="background:var(--success);">SUBMIT</div>
+        </div>
+    </div>
+
+    <div id="result-screen">
+        <div class="score-box">
+            <img src="https://i.imgur.com/edHMTVH.jpeg" style="width:70px; border-radius:50%; border:2px solid var(--primary);">
+            <h2 style="margin:10px 0; color:var(--primary);">Created By Gxoker စနစ်သစ်မေးခွန်းအတန်း</h2>
+            <div style="font-size: 50px; font-weight: bold; color: var(--success);" id="res-score">0</div>
+            <div style="margin: 15px 0;">
+                <div style="display:flex; justify-content:space-between; border-bottom:1px dashed #ddd; padding:5px 0;"><span>အမည်:</span> <b id="r-name"></b></div>
+                <div style="display:flex; justify-content:space-between; border-bottom:1px dashed #ddd; padding:5px 0;"><span>လုပ်ငန်းစိတ်:</span> <b id="r-job"></b></div>
+                <div style="display:flex; justify-content:space-between; border-bottom:1px dashed #ddd; padding:5px 0;"><span>မှန်ကန်မှု:</span> <b id="r-stats"></b></div>
+            </div>
+            <button class="btn-start" style="border-radius:8px;" onclick="location.reload()">RESTART</button>
+        </div>
+    </div>
+
+    <div id="q-list-popup">
+        <div class="list-card">
+            <div class="grid-container" id="grid-box"></div>
+            <button style="width:100%; margin-top:15px; padding:12px; background:#333; color:#fff; border:none; border-radius:8px;" onclick="openGrid()">CLOSE</button>
+        </div>
+    </div>
+
+<script>
+    const questions = [
+        { q: "[1~2] 다음 그림을 보고 맞는 단어나 문장을 고르십시오.", img: "https://i.imgur.com/ibVXcwe.jpeg", a: ["은행에서 돈을 찾고 있습니다.", "우체국에서 고향으로 택배를 보냅니다.", "도서관에서 책을 빌리고 있습니다.", "보건소에서 예방 주사를 맞습니다."], c: 3 },
+        { q: "[1~2] 다음 그림을 보고 맞는 단어나 문장을 고르십시오.", img: "https://i.imgur.com/euANUP7.jpeg", a: ["비행기를 타기 위한 티켓입니다.", "한국에서 신분을 증명하는 외국인등록증입니다.", "물건을 살 때 쓰는 신용카드입니다.", "운전을 할 때 필요한 면허증입니다."], c: 1 },
+        { q: "[3~4] 다음 표지판의 의미로 맞는 것을 고르십시오.", img: "https://i.imgur.com/Ud3SJht.jpeg", a: ["길을 잃었을 때 전화하는 곳입니다.", "불이 나거나 응급 환자가 생겼을 때 신고하는 곳입니다.", "일자리를 찾아주는 곳입니다.", "한국어를 가르쳐주는 곳입니다."], c: 2 },
+        { q: "[3~4] 다음 표지판의 의미로 맞는 것을 고르십시오.", img: "https://i.imgur.com/GsHEb3d.jpeg", a: ["약을 파는 약국입니다.", "돈을 내지 않고 치료를 받을 수 있는 곳입니다.", "운동을 배우는 체육관입니다.", "영화를 보는 영화관입니다."], c: 2 },
+        { q: "[5~6] 다음 중 문법적으로 맞는 것을 고르십시오.", a: ["이 서류를 작성해 보여요.", "저는 출입국관리사무소에 가 본 적이 있어요.", "아프면 병원에 가 본 적이 있어요.", "외국인등록증을 만들어 보여요."], c: 1 },
+        { q: "[5~6] 다음 그림을 보고 맞는 것을 고르십시오.", img: "https://i.imgur.com/YW3LM7u.jpeg", a: ["1번", "2번", "3번", "4번"], c: 2 },
+        { q: "[7~8] 다음 단어와 관계있는 것을 고르십시오.<br><br>시청, 구청, 동주민센터, 경찰서", a: ["관광지", "공공기관", "쇼핑몰", "편의 시설"], c: 1 },
+        { q: "[7~8] 다음 단어와 비슷한 것을 고르십시오.<br><br>신고하다", a: ["알리다", "숨기다", "잊다", "고치다"], c: 0 },
+        { q: "[9~10] 다음 표나 그래프를 보고 맞는 설명을 고르십시오.", img: "https://i.imgur.com/7OAFA56.jpeg", a: ["법률 상담을 가장 많이 받습니다.", "한국어를 배우는 사람이 전체의 절반이 넘습니다.", "요리보다 컴퓨터를 배우는 사람이 적습니다.", "모든 프로그램 이용률이 똑같습니다."], c: 1 },
+        { q: "[9~10] 다음 표나 그래프를 보고 맞는 설명을 고르십시오.", img: "https://i.imgur.com/h20hS4B.jpeg", a: ["아무 봉투에나 쓰레기를 담아도 됩니다.", "일반 쓰레기는 지정된 봉투에 넣어서 버려야 합니다.", "모든 쓰레기는 한곳에 섞어서 버립니다.", "음식물 쓰레기는 그냥 길에 버립니다."], c: 1 },
+        { q: "[11~14] 빈칸에 들어갈 가장 알맞은 것을 고르십시오.<br><br>밤에 갑자기 아프거나 사고가 났을 때는 ____ 번으로 전화해서 구급차를 불러야 합니다.", a: ["112", "119", "114", "131"], c: 1 },
+        { q: "[11~14] 빈칸에 들어갈 가장 알맞은 것을 고르십시오.<br><br>물건을 잃어버리거나 도둑을 맞았을 때는 가까운 ____ 에 가서 도움을 요청하십시오.", a: ["소방서", "경찰서", "보건소", "출입국관리사무소"], c: 1 },
+        { q: "[11~14] 빈칸에 들어갈 가장 알맞은 것을 고르십시오.<br><br>한국에서 90일 이상 체류하는 외국인은 반드시 ____ 을/를 해야 합니다.", a: ["회원 가입", "외국인 등록", "이사", "통장 개설"], c: 1 },
+        { q: "[11~14] 빈칸에 들어갈 가장 알맞은 것을 고르십시오.<br><br>우체국에 가서 고향으로 편지를 보내려고 ____ 을/를 봉투에 붙였습니다.", a: ["사진", "우표", "지도", "명함"], c: 1 },
+        { q: "[15~17] 다음 글을 읽고 무엇에 대한 글인지 고르십시오.<br><br>외국인인력지원센터에서는 외국인 근로자를 위해 한국어 교육, 컴퓨터 교육 등 다양한 교육을 무료로 제공합니다. 또한 임금 체불이나 법률 문제에 대한 상담도 해 줍니다.", a: ["한국의 교육 제도", "외국인인력지원센터의 역할", "컴퓨터 고치는 법", "월급 계산하는 법"], c: 1 },
+        { q: "[15~17] 다음 글을 읽고 무엇에 대한 글인지 고르십시오.<br><br>주민센터는 동네 사람들의 생활을 도와주는 곳입니다. 전입신고를 하거나 여러 가지 서류를 발급받을 수 있고, 문화 교실에서 취미 생활을 즐길 수도 있습니다.", a: ["백화점 이용", "주민센터의 업무", "병원 예약", "공항 가는 길"], c: 1 },
+        { q: "[15~17] 다음 글을 읽고 무엇에 대한 글인지 고르십시오.<br><br>보건소는 국가에서 운영하는 공공 의료 기관입니다. 일반 병원보다 치료비가 저렴하고 예방 접종이나 건강 검진을 받을 수 있어서 외국인들도 많이 이용합니다.", a: ["약국에서 약 사는 법", "보건소의 특징과 이용", "한국의 운동 시설", "보험금 청구 방법"], c: 1 },
+        { q: "[18~20] 다음 글을 읽고 내용과 같은 것을 고르십시오.<br><br>외국인등록증은 한국에서 지내는 동안 신분증 역할을 합니다. 그래서 항상 가지고 다녀야 하며, 경찰관이 보여달라고 하면 보여주어야 합니다. 만약 잃어버리면 14일 이내에 다시 신청해야 합니다.", a: ["외국인등록증은 집에 두고 다녀야 합니다.", "등록증을 잃어버려도 상관없습니다.", "등록증을 잃어버리면 정해진 기간 안에 재신청해야 합니다.", "경찰관에게 등록증을 보여주면 안 됩니다."], c: 2 },
+        { q: "[18~20] 다음 글을 읽고 내용과 같은 것을 고르십시오.<br><br>다문화가족지원센터는 한국인과 결혼한 외국인이나 그 가족들을 도와주는 곳입니다. 한국어 교육은 물론 한국 요리 교실, 자녀 교육 지원 등 다양한 프로그램을 운영하고 있습니다.", a: ["외국인 근로자만 이용할 수 있습니다.", "결혼 이민자와 그 가족을 위한 교육을 합니다.", "한국 요리는 배울 수 없습니다.", "돈을 많이 내야 이용할 수 있습니다."], c: 1 },
+        { q: "[18~20] 다음 글을 읽고 내용과 같은 것을 고르십시오.<br><br>한국에서 생활하면서 어려운 일이 생기면 외국인 종합 안내 센터(1345)에 전화하면 됩니다. 이곳에서는 20개 이상의 언어로 상담을 받을 수 있어서 한국말이 서툰 외국인들도 쉽게 도움을 받을 수 있습니다.", a: ["1345는 한국말로만 상담합니다.", "다양한 언어로 통역 및 상담 서비스를 제공합니다.", "한국말을 잘하는 사람만 이용합니다.", "밤에는 전화를 받지 않습니다."], c: 1 }
+    ];
+
+    let idx = 0, userAns = Array(20).fill(null), clock = 1200, timerId;
+
+    document.getElementById('start-btn').onclick = () => {
+        const name = document.getElementById('c-name').value;
+        if(!name) return alert("Enter Name!");
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('exam-screen').style.display = 'flex';
+        document.getElementById('d-name').innerText = name;
+        document.getElementById('d-job').innerText = document.getElementById('c-job').value;
+        render();
+        timerId = setInterval(() => {
+            clock--;
+            let m = Math.floor(clock/60), s = clock%60;
+            document.getElementById('timer-val').innerText = `${m}:${s<10?'0':''}${s}`;
+            if(clock <= 0) finish();
+        }, 1000);
+    };
+
+    function render() {
+        document.getElementById('q-pane-scroll').scrollTo(0,0);
+        const qData = questions[idx];
+        document.getElementById('q-label').innerText = `QUESTION ${idx + 1} / 20`;
+        let html = `<div class="q-text">${qData.q}</div>`;
+        if(qData.img) html += `<img src="${qData.img}" class="q-img">`;
+        document.getElementById('q-content').innerHTML = html;
+
+        document.getElementById('ans-list').innerHTML = qData.a.map((opt, i) => `
+            <div class="ans-item ${userAns[idx] === i ? 'selected' : ''}" onclick="pick(${i})">
+                <div class="ans-num">${i+1}</div><div class="ans-text">${opt}</div>
+            </div>`).join('');
+        document.getElementById('rem-count').innerText = 20 - userAns.filter(a => a !== null).length;
+    }
+
+    window.pick = (i) => { userAns[idx] = i; render(); };
+    window.step = (d) => { if(idx+d >= 0 && idx+d < 20) { idx += d; render(); } };
+    window.openGrid = () => {
+        const pop = document.getElementById('q-list-popup');
+        pop.style.display = (pop.style.display === 'flex') ? 'none' : 'flex';
+        document.getElementById('grid-box').innerHTML = Array.from({length: 20}, (_, i) => `
+            <div class="grid-item ${userAns[i] !== null ? 'done' : ''} ${i===idx?'current':''}" onclick="idx=${i};render();openGrid();">${i+1}</div>`).join('');
+    };
+
+    document.getElementById('sub-btn').onclick = () => { if(confirm("Submit?")) finish(); };
+
+    function finish() {
+        clearInterval(timerId);
+        let correct = userAns.filter((ans, i) => ans === questions[i].c).length;
+        document.getElementById('r-name').innerText = document.getElementById('c-name').value;
+        document.getElementById('r-job').innerText = document.getElementById('c-job').value;
+        document.getElementById('res-score').innerText = correct * 5;
+        document.getElementById('r-stats').innerText = `${correct} / 20 Correct`;
+        document.getElementById('exam-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'flex';
+    }
+</script>
+</body>
+</html>
+          
